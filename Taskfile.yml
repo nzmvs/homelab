@@ -26,6 +26,10 @@ includes:
       KUBE: '{{.KUBECTL_COMMAND}}'
       NAMESPACE: homepage
   backup-alerts: ./taskfiles/backup-alerts/Taskfile.yml
+  node:
+    taskfile: ./taskfiles/node/Taskfile.yml
+    vars:
+      KUBE: '{{.KUBECTL_COMMAND}}'
 tasks:
   default:
     desc: List available runbook tasks

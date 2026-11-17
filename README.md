@@ -29,6 +29,7 @@ Database/user: `homelab`; Secret: `postgres/pg-homelab`.
 - [PostgreSQL backups and restore](docs/postgres-backups.md) · [Rebootstrap](docs/postgres-rebootstrap.md)
 - [Backup alerts](docs/backup-alerts.md) · [Grafana](docs/grafana.md)
 - [Homepage](docs/homepage.md) · [Telegram](docs/telegram-alerts.md)
+- [Node AppArmor profile](docs/node-apparmor.md) · temporary fix for containerd signals
 
 ## Runbook tasks
 

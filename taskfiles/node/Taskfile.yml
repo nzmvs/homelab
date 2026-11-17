@@ -1,0 +1,8 @@
+version: '3'
+tasks:
+  signals:
+    desc: Check that processes in the pg-1 container can signal each other (AppArmor workaround)
+    cmds:
+    - >-
+      {{.KUBE}} -n postgres exec pg-1 -c postgres --
+      sh -c 'sleep 30 >/dev/null 2>&1 & if kill "$!"; then echo "signals delivered"; else echo "signals denied: see docs/node-apparmor.md"; exit 1; fi'

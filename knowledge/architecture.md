@@ -10,6 +10,7 @@ sources:
   - resource: ../clusters/homelab/apps.yaml
   - resource: ../infrastructure/plugin-barman-cloud/helm.yaml
   - resource: ../docs/homepage.md
+  - resource: ../docs/node-apparmor.md
 ---
 # Dependency chain
 
@@ -20,5 +21,7 @@ CloudNativePG; [monitoring](monitoring.md) belongs to infrastructure.
 
 RKE2 is the documented platform. Traefik ingress and metrics-server are
 assumed dependencies whose installation is outside this repository.
+The node carries a temporary [AppArmor profile](../docs/node-apparmor.md) for
+containerd, outside Flux, until RKE2 bundles the upstream signal fix.
 Both infrastructure and apps decrypt SOPS resources through `flux-system/sops-age`;
 [operations](operations.md) owns the change workflow.
