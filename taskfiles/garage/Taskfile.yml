@@ -1,0 +1,41 @@
+version: '3'
+tasks:
+  setup:
+    desc: Generate SOPS-encrypted infrastructure/garage/secrets.sops.yaml (rotate with -- --replace, then bump homelab/secrets-revision)
+    cmds:
+    - python taskfiles/garage/setup.py {{.CLI_ARGS}}
+  backup-setup:
+    desc: Create SOPS-encrypted infrastructure/garage/backup-secrets.sops.yaml (R2 credentials, backup key, encryption passphrase)
+    interactive: true
+    cmds:
+    - python taskfiles/garage/backup-setup.py
+  status:
+    desc: Inspect Garage workload, storage, ingress, backups, node health and buckets
+    cmds:
+    - '{{.KUBE}} -n {{.NAMESPACE}} get statefulset,pods,pvc,service,ingress,certificate,cronjob,job'
+    - '{{.KUBE}} -n {{.NAMESPACE}} exec statefulset/garage -- /garage status'
+    - '{{.KUBE}} -n {{.NAMESPACE}} exec statefulset/garage -- /garage bucket list'
+  logs:
+    desc: Read recent Garage logs
+    cmds:
+    - '{{.KUBE}} -n {{.NAMESPACE}} logs statefulset/garage --tail=100'
+  backup-logs:
+    desc: Read logs of the most recent R2 backup jobs
+    cmds:
+    - '{{.KUBE}} -n {{.NAMESPACE}} logs -l app.kubernetes.io/name=garage-backup --tail=100'
+  export-ca:
+    desc: Export the homelab root CA certificate for S3 clients to $XDG_DATA_HOME/homelab/homelab-ca.crt
+    set: [errexit, nounset, pipefail]
+    cmds:
+    - |
+      dir="${XDG_DATA_HOME:-$HOME/.local/share}/homelab"
+      mkdir -p -m 700 "$dir"
+      tmp=$(mktemp "$dir/homelab-ca.XXXXXX")
+      {{.KUBE}} -n cert-manager get secret homelab-ca-secret -o jsonpath='{.data.ca\.crt}' | base64 -d > "$tmp" || { rm -f "$tmp"; exit 1; }
+      openssl x509 -noout -in "$tmp" || { rm -f "$tmp"; exit 1; }
+      mv "$tmp" "$dir/homelab-ca.crt"
+      echo "Wrote $dir/homelab-ca.crt. Use it as the S3 client CA bundle, for example AWS_CA_BUNDLE=$dir/homelab-ca.crt."
+  provision:
+    desc: Create a Garage bucket and import an app Secret keypair (flags after --)
+    cmds:
+    - python taskfiles/garage/provision.py --kube {{shellQuote .KUBE}} --garage-namespace {{shellQuote .NAMESPACE}} {{.CLI_ARGS}}

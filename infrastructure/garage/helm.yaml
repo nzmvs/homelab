@@ -1,0 +1,112 @@
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: garage
+  namespace: flux-system
+spec:
+  interval: 24h
+  url: https://garagehq.deuxfleurs.fr/_helm
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: garage
+  namespace: flux-system
+spec:
+  interval: 1h
+  releaseName: garage
+  targetNamespace: garage
+  chart:
+    spec:
+      chart: garage
+      version: "0.10.7"
+      sourceRef:
+        kind: HelmRepository
+        name: garage
+  values:
+    garage:
+      singleNode: true
+      dbEngine: sqlite
+      metadataAutoSnapshotInterval: 1h
+      existingRpcSecret: garage-secrets
+      kubernetesSkipCrd: true
+      noClusterRole: true
+      s3:
+        api:
+          rootDomain: .s3.k8s.lan
+    persistence:
+      meta:
+        storageClass: local-path-retain
+        size: 1Gi
+      data:
+        storageClass: local-path-retain
+        size: 20Gi
+    initImage:
+      tag: "1.37.0"
+    podAnnotations:
+      # Secrets are read at startup; bump when rotating garage-secrets to restart the pod.
+      homelab/secrets-revision: "1"
+    podSecurityContext:
+      seccompProfile:
+        type: RuntimeDefault
+    securityContext:
+      allowPrivilegeEscalation: false
+    environment:
+      - name: GARAGE_ADMIN_TOKEN
+        valueFrom:
+          secretKeyRef:
+            name: garage-secrets
+            key: GARAGE_ADMIN_TOKEN
+      - name: GARAGE_METRICS_TOKEN
+        valueFrom:
+          secretKeyRef:
+            name: garage-secrets
+            key: GARAGE_METRICS_TOKEN
+    # SQLite writes temporary files; the root filesystem is read-only.
+    extraVolumes:
+      - name: tmp
+        emptyDir:
+          sizeLimit: 1Gi
+    extraVolumeMounts:
+      - name: tmp
+        mountPath: /tmp
+    livenessProbe:
+      httpGet:
+        path: /health
+        port: admin
+      initialDelaySeconds: 30
+      periodSeconds: 20
+    readinessProbe:
+      httpGet:
+        path: /health
+        port: admin
+      periodSeconds: 10
+    resources:
+      requests:
+        cpu: 50m
+        memory: 128Mi
+      limits:
+        memory: 512Mi
+    # Backs the LAN web UI Ingress in ingress-ui.yaml.
+    service:
+      admin:
+        enabled: true
+    ingress:
+      s3:
+        api:
+          enabled: true
+          className: traefik
+          annotations:
+            cert-manager.io/cluster-issuer: homelab-ca
+            traefik.ingress.kubernetes.io/router.entrypoints: websecure
+            traefik.ingress.kubernetes.io/router.tls: "true"
+            traefik.ingress.kubernetes.io/router.middlewares: garage-lan-only@kubernetescrd
+          hosts:
+            - host: s3.k8s.lan
+              paths:
+                - path: /
+                  pathType: Prefix
+          tls:
+            - secretName: garage-s3-tls
+              hosts:
+                - s3.k8s.lan

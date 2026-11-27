@@ -3,6 +3,7 @@ kind: Kustomization
 resources:
   - local-path-provisioner
   - cert-manager
+  - garage
   - cloudnative-pg
   - plugin-barman-cloud
   - notifications

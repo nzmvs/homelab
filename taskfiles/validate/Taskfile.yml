@@ -5,6 +5,7 @@ tasks:
     cmds:
     - kubectl kustomize clusters/homelab >/dev/null
     - kubectl kustomize infrastructure >/dev/null
+    - kubectl kustomize infrastructure/cert-manager/ca >/dev/null
     - kubectl kustomize apps >/dev/null
     preconditions:
     - sh: command -v kubectl

@@ -5,13 +5,14 @@
 Add to each client's hosts file:
 
 ```text
-192.168.0.40 k8s.lan homepage.k8s.lan prometheus.k8s.lan alertmanager.k8s.lan grafana.k8s.lan
+192.168.0.40 k8s.lan homepage.k8s.lan prometheus.k8s.lan alertmanager.k8s.lan grafana.k8s.lan s3.k8s.lan garage.k8s.lan
 ```
 
 Open http://homepage.k8s.lan. Traefik serves HTTP on port 80 and allows
 `192.168.0.0/24` through namespace-local `lan-only` middleware. If the LAN
-changes, update both [Homepage](../apps/homepage/lan-access.yaml) and
-[monitoring](../infrastructure/monitoring/lan-access.yaml) allowlists.
+changes, update the [Homepage](../apps/homepage/lan-access.yaml),
+[monitoring](../infrastructure/monitoring/lan-access.yaml) and
+[Garage](../infrastructure/garage/lan-access.yaml) allowlists.
 A 403 warrants checking the client address seen by Traefik, including NAT/proxies.
 
 These pages require no login; [Grafana](grafana.md) allows anonymous editing.

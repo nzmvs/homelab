@@ -1,7 +1,7 @@
 ---
 type: Recovery Design
 title: Backups
-description: Remote recovery through Barman base backups and WAL.
+description: Remote recovery through Barman base backups and WAL, and encrypted Garage copies in R2.
 generated: {by: codex/gpt-6-astra, at: 2026-11-08T00:56:41Z}
 sources:
   - resource: ../apps/postgres/cluster.yaml
@@ -9,6 +9,8 @@ sources:
   - resource: ../apps/postgres/scheduled-backup.yaml
   - resource: ../docs/postgres-backups.md
   - resource: ../docs/postgres-rebootstrap.md
+  - resource: ../infrastructure/garage/backup.yaml
+  - resource: ../docs/garage.md
 ---
 # Recovery chain
 
@@ -22,3 +24,6 @@ The [restore drill](../docs/postgres-backups.md#restore-drill) reads the archive
 a separate Cluster without archiving back. Successful restoration needs its own
 verification. Fresh-bootstrap instructions exclude the current Retain-backed database.
 [Alerts](alerts.md) detect backup and archiving failures.
+
+[Garage](garage.md) CronJob `garage-backup` copies metadata and buckets nightly to
+R2 `homelab-garage-backups`, rclone-encrypted, keeping replaced files 30 days; unalerted.

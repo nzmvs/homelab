@@ -3,3 +3,5 @@
 *.decrypted.yaml
 .DS_Store
 kubeconfig
+.worktrees/
+__pycache__/

@@ -8,6 +8,9 @@ sources:
   - resource: ../clusters/homelab/flux-system/gotk-sync.yaml
   - resource: ../clusters/homelab/infrastructure.yaml
   - resource: ../clusters/homelab/apps.yaml
+  - resource: ../clusters/homelab/cert-manager-ca.yaml
+  - resource: ../infrastructure/cert-manager/ca/ca.yaml
+  - resource: ../infrastructure/garage/kustomization.yaml
   - resource: ../infrastructure/plugin-barman-cloud/helm.yaml
   - resource: ../docs/homepage.md
   - resource: ../docs/node-apparmor.md
@@ -16,8 +19,10 @@ sources:
 
 Flux tracks `main` of `nzmvs/homelab` and reconciles `clusters/homelab`.
 Infrastructure readiness gates apps: [PostgreSQL](postgres.md) and
-[Homepage](access.md). Barman explicitly depends on cert-manager and
-CloudNativePG; [monitoring](monitoring.md) belongs to infrastructure.
+[Homepage](access.md). `infrastructure` also provides Barman (depending on
+`cert-manager` and CloudNativePG), [monitoring](monitoring.md) and shared
+[Garage](garage.md) S3. `cert-manager-ca` (the `k8s.lan`-constrained `homelab-ca`)
+follows infrastructure because it needs cert-manager's CRDs; it does not gate apps.
 
 RKE2 is the documented platform. Traefik ingress and metrics-server are
 assumed dependencies whose installation is outside this repository.

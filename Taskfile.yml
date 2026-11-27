@@ -10,6 +10,11 @@ includes:
     vars:
       KUBE: '{{.KUBECTL_COMMAND}}'
       NAMESPACE: flux-system
+  garage:
+    taskfile: ./taskfiles/garage/Taskfile.yml
+    vars:
+      KUBE: '{{.KUBECTL_COMMAND}}'
+      NAMESPACE: garage
   postgres:
     taskfile: ./taskfiles/postgres/Taskfile.yml
     vars:

@@ -1,0 +1,33 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: garage-ui
+  namespace: garage
+  annotations:
+    gethomepage.dev/enabled: 'true'
+    gethomepage.dev/group: Cluster
+    gethomepage.dev/name: Garage
+    gethomepage.dev/icon: garage.png
+    gethomepage.dev/description: S3 object storage (sign in with the admin token)
+    gethomepage.dev/pod-selector: app.kubernetes.io/name=garage
+    cert-manager.io/cluster-issuer: homelab-ca
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.tls: 'true'
+    traefik.ingress.kubernetes.io/router.middlewares: garage-lan-only@kubernetescrd
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - garage.k8s.lan
+      secretName: garage-ui-tls
+  rules:
+    - host: garage.k8s.lan
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: garage-admin
+                port:
+                  name: admin

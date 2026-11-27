@@ -3,4 +3,5 @@ kind: Kustomization
 resources:
   - flux-system
   - infrastructure.yaml
+  - cert-manager-ca.yaml
   - apps.yaml

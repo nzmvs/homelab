@@ -11,7 +11,8 @@ sources change; procedures stay in `docs/`.
 - [Architecture](architecture.md) - Reconciliation order and platform dependencies.
 - [Access](access.md) - HTTP entrypoints, discovery and the LAN trust boundary.
 - [PostgreSQL](postgres.md) - Database identity, connectivity and retained local storage.
-- [Backups](backups.md) - Remote recovery through Barman base backups and WAL.
+- [Garage](garage.md) - Shared cluster S3-compatible object storage on retained local storage.
+- [Backups](backups.md) - Remote recovery through Barman base backups and WAL, and encrypted Garage copies in R2.
 - [Monitoring](monitoring.md) - Focused PostgreSQL monitoring and dashboard persistence.
 - [Alerts](alerts.md) - Backup failure detection and separate Telegram delivery paths.
 - [Operations](operations.md) - Repository entrypoints for changes, credentials and validation.
